@@ -48,5 +48,11 @@ util.post_install(tmp .. "/installs/8.0.1", "8.0.1")
 assert(read("installs/sentinel") == "original", "wrote outside the install directory")
 assert(read("installs/8.0.1/profile") == "replaced")
 
+-- A link where the extracted directory should be is refused
+sh("rm -rf installs/8.0.1 && mkdir -p installs/8.0.1/real/bin && ln -s real installs/8.0.1/elasticsearch-8.0.1")
+sh("touch installs/8.0.1/real/bin/elasticsearch && chmod +x installs/8.0.1/real/bin/elasticsearch")
+assert(not pcall(util.post_install, tmp .. "/installs/8.0.1", "8.0.1"), "a linked directory was promoted")
+sh("test -x installs/8.0.1/real/bin/elasticsearch")
+
 os.execute("rm -rf '" .. tmp .. "'")
 print("ok")
